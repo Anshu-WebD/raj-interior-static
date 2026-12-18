@@ -1,73 +1,81 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "motion/react";
-import { nav, company } from "@/lib/data";
-import { ease } from "./motion";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import Logo from "./Logo";
+import { PhoneIcon } from "./Icons";
+import { company, nav } from "@/lib/data";
 
 export default function Navbar() {
-  const { scrollY } = useScroll();
-  const [hidden, setHidden] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  useMotionValueEvent(scrollY, "change", (y) => {
-    const prev = scrollY.getPrevious() ?? 0;
-    setHidden(y > prev && y > 400 && !open);
-    setScrolled(y > 20);
-  });
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+  }, [open]);
+
+  const close = () => setOpen(false);
 
   return (
     <>
-      <motion.header
-        className={`nav ${scrolled ? "nav-scrolled" : ""}`}
-        initial={{ y: -100 }}
-        animate={{ y: hidden ? -100 : 0 }}
-        transition={{ duration: 0.6, ease }}
-      >
-        <div className="container nav-inner">
-          <a href="#top" className="logo" aria-label={company.name}>
-            <span className="logo-mark">R</span>
-            <span className="logo-text">
-              Raj Interior <b>Buildac</b>
-            </span>
-          </a>
-          <nav className="nav-links" aria-label="Primary">
+      <header className="fixed inset-x-0 top-0 z-50 pt-3">
+        <div
+          className={`wrap flex h-[60px] items-center justify-between gap-6 rounded-full border bg-white/90 py-0 pr-2 pl-5 backdrop-blur-md transition-shadow duration-300 max-sm:mx-3 max-sm:w-auto max-sm:px-2 max-sm:pl-4 ${
+            scrolled && !open ? "border-line shadow-[0_8px_30px_rgba(0,0,0,0.08)]" : "border-line/60"
+          }`}
+          style={{ maxWidth: "min(1408px, calc(100% - 24px))" }}
+        >
+          <Link href="/" aria-label="RDS Buildtech home" onClick={close} className="relative z-[60]">
+            <Logo />
+          </Link>
+
+          <nav className="hidden items-center gap-1 text-sm font-medium lg:flex" aria-label="Primary">
             {nav.map((l) => (
-              <a key={l.href} href={l.href}>{l.label}</a>
+              <Link key={l.href} href={l.href} className="rounded-full px-4 py-2 transition-colors hover:bg-sand">{l.label}</Link>
             ))}
           </nav>
-          <a href="#contact" className="btn-dark nav-cta">Get in touch</a>
-          <button className="nav-toggle" onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open}>
-            <span className={open ? "x" : ""} />
+
+          <div className="hidden items-center gap-4 lg:flex">
+            <a href={company.phoneHref} className="flex items-center gap-2 text-sm font-medium hover:text-accent">
+              <PhoneIcon size={16} /> {company.phone}
+            </a>
+            <Link href="/#contact" className="btn-dark">Get a free quote</Link>
+          </div>
+
+          <button
+            className={`relative z-[60] grid size-11 place-items-center rounded-xl lg:hidden bg-ink`}
+            onClick={() => setOpen(!open)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+          >
+            <span className={`absolute h-[1.6px] w-[18px] transition-transform duration-300 ${open ? "rotate-45 bg-white" : "-translate-y-[4px] bg-white"}`} />
+            <span className={`absolute h-[1.6px] w-[18px] transition-transform duration-300 ${open ? "-rotate-45 bg-white" : "translate-y-[4px] bg-white"}`} />
           </button>
         </div>
-      </motion.header>
+      </header>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            className="mobile-menu"
-            initial={{ clipPath: "circle(0% at 100% 0%)" }}
-            animate={{ clipPath: "circle(150% at 100% 0%)" }}
-            exit={{ clipPath: "circle(0% at 100% 0%)" }}
-            transition={{ duration: 0.8, ease }}
-          >
-            {[...nav, { label: "Contact", href: "#contact" }].map((l, i) => (
-              <motion.a
-                key={l.href}
-                href={l.href}
-                onClick={() => setOpen(false)}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 + i * 0.06, duration: 0.6, ease }}
-              >
-                {l.label}
-              </motion.a>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Mobile menu */}
+      <div
+        className={`fixed inset-0 z-[45] flex flex-col justify-center bg-ink px-[clamp(18px,4vw,48px)] pt-20 text-white transition-opacity duration-300 lg:hidden ${
+          open ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      >
+        {nav.map((l) => (
+          <Link key={l.href} href={l.href} onClick={close} className="border-b border-white/10 py-2 font-serif text-[44px]">
+            {l.label}
+          </Link>
+        ))}
+        <a href={company.phoneHref} className="mt-8 flex items-center gap-2 text-lg text-white/80">
+          <PhoneIcon size={18} /> {company.phone}
+        </a>
+      </div>
     </>
   );
 }

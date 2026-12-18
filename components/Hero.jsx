@@ -1,86 +1,40 @@
-"use client";
-
-import { useRef } from "react";
-import Image from "next/image";
-import { motion, useScroll, useTransform } from "motion/react";
-import { images, stats } from "@/lib/data";
-import { Lines, Counter, PillLink, ease } from "./motion";
+import { company, stats } from "@/lib/data";
+import { PillLink } from "./Arrow";
+import { PhoneIcon } from "./Icons";
 
 export default function Hero() {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const imgY = useTransform(scrollYProgress, [0, 1], ["0%", "16%"]);
-  const cardScale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
-  const textY = useTransform(scrollYProgress, [0, 1], ["0%", "-40%"]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.55], [1, 0]);
-  const imgZoom = useTransform(scrollYProgress, [0, 1], [1, 1.18]);
-  const statsY = useTransform(scrollYProgress, [0, 1], [0, -120]);
-  const radius = useTransform(scrollYProgress, [0, 1], [32, 64]);
-
   return (
-    <section className="hero" id="top" ref={ref}>
-      <div className="container">
-        <motion.div
-          className="hero-card"
-          style={{ scale: cardScale, borderRadius: radius }}
-          initial={{ clipPath: "inset(8% 5% 8% 5% round 40px)", opacity: 0 }}
-          animate={{ clipPath: "inset(0% 0% 0% 0% round 0px)", opacity: 1 }}
-          transition={{ duration: 1.5, ease }}
-        >
-          <motion.div className="hero-img" style={{ y: imgY, scale: imgZoom }}>
-            <motion.div
-              className="fill"
-              initial={{ scale: 1.2 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: 2.2, ease }}
-            >
-              <Image src={images.hero} alt="Modern residential building at dusk" fill priority sizes="(max-width: 900px) 100vw, 60vw" />
-            </motion.div>
-          </motion.div>
+    <section id="top" className="pt-24 max-sm:pt-[84px]">
+      <div className="wrap">
+        <div className="relative flex min-h-[min(84vh,760px)] flex-col overflow-hidden rounded-[32px] bg-[linear-gradient(115deg,var(--color-steel-1)_0%,#34506f_45%,var(--color-steel-2)_100%)] text-white max-sm:min-h-[calc(100svh-170px)] sm:justify-center">
+          {/* Photo fades into the blue on the left (desktop) or the top (mobile) */}
+          <div className="absolute inset-x-0 bottom-0 h-[58%] [mask-image:linear-gradient(180deg,transparent_0%,#000_40%)] sm:inset-y-0 sm:right-0 sm:left-auto sm:h-auto sm:w-[62%] sm:[mask-image:linear-gradient(90deg,transparent_0%,#000_32%)]">
+            <img src="/images/house.jpg" alt="Modern two-storey house with timber cladding" fetchPriority="high" className="size-full object-cover" />
+          </div>
 
-          <motion.div className="hero-content" style={{ y: textY, opacity: textOpacity }}>
-            <motion.p
-              className="eyebrow light"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6, duration: 1, ease }}
-            >
-              Construction · Interiors · Development — Since 2005
-            </motion.p>
-            <Lines
-              as="h1"
-              immediate
-              delay={0.5}
-              className="display hero-title"
-              lines={["Building Spaces", <>with <em>Modern</em></>, "Precision"]}
-            />
-            <motion.div
-              className="hero-actions"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.1, duration: 1, ease }}
-            >
-              <PillLink href="#projects" variant="light">Explore our work</PillLink>
-              <a href="#contact" className="link-light">Get a free consultation →</a>
-            </motion.div>
-          </motion.div>
+          <div className="rise relative z-10 max-w-[720px] p-[clamp(28px,6vw,80px)] max-sm:pt-10">
+            <p className="text-[13px] opacity-85">Construction · Interiors · Renovation, Delhi, since {company.since}</p>
+            <h1 className="mt-[18px] mb-8 text-[clamp(44px,6.6vw,96px)] leading-[1.02]">
+              We build spaces <br />
+              <em>made to last.</em>
+            </h1>
+            <div className="flex flex-wrap items-center gap-6">
+              <PillLink href="/#contact" variant="light">Get a free quote</PillLink>
+              <a href={company.phoneHref} className="flex items-center gap-2 border-b border-white/35 pb-0.5 text-sm text-white/85 transition-colors hover:text-white">
+                <PhoneIcon size={15} /> Call {company.phone}
+              </a>
+            </div>
+          </div>
 
-          <motion.div className="hero-stats" style={{ y: statsY }}>
-            <motion.div
-              className="hero-stats-inner"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.3, duration: 1, ease }}
-            >
+          <div className="rise relative z-10 mx-4 mt-auto mb-4 flex gap-2 [animation-delay:0.2s] sm:absolute sm:right-6 sm:bottom-6 sm:m-0 sm:gap-2.5">
             {stats.map((s) => (
-              <div className="glass-stat" key={s.label}>
-                <b>{s.plain ? s.value : <Counter to={s.value} suffix={s.suffix} />}</b>
-                <span>{s.label}</span>
+              <div key={s.label} className="min-w-0 flex-1 rounded-[18px] border border-white/20 bg-steel-1/55 px-3 py-3 backdrop-blur-lg sm:min-w-[150px] sm:px-5 sm:py-4">
+                <b className="block font-serif text-2xl leading-tight font-normal sm:text-[34px]">{s.value}</b>
+                <span className="block text-[11px] leading-tight opacity-80 sm:text-xs">{s.label}</span>
               </div>
             ))}
-            </motion.div>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </div>
     </section>
   );
