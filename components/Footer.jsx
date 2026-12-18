@@ -22,7 +22,7 @@ export default function Footer() {
                 Builders and contractors in Delhi since {company.since}. Construction, grey structure, interiors,
                 renovation and collaboration projects.
               </p>
-              <Link href="/#contact" className="mt-6 inline-flex rounded-[10px] bg-white px-5 py-[11px] text-sm font-medium text-ink transition-colors hover:bg-accent-light">
+              <Link href="/#contact" className="mt-6 inline-flex rounded-full bg-white px-6 py-[11px] text-sm font-medium text-ink transition-colors hover:bg-accent-light">
                 Get a free quote
               </Link>
             </div>

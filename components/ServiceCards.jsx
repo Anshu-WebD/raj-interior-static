@@ -58,12 +58,12 @@ export default function ServiceCards({ items, compact = false }) {
               className={`absolute inset-0 ${
                 wide
                   ? "bg-[linear-gradient(90deg,rgba(8,10,14,0.88),rgba(8,10,14,0.4)_70%,rgba(8,10,14,0.1))]"
-                  : "bg-[linear-gradient(0deg,rgba(8,10,14,0.9)_0%,rgba(8,10,14,0.45)_55%,rgba(8,10,14,0.05)_100%)]"
+                  : "bg-[linear-gradient(0deg,rgba(8,10,14,0.92)_0%,rgba(8,10,14,0.7)_45%,rgba(8,10,14,0.1)_100%)]"
               }`}
             />
 
-            <div className="relative z-10 flex w-full flex-wrap items-end justify-between gap-5 p-[clamp(22px,3vw,40px)]">
-              <div className="min-w-0">
+            <div className={`relative z-10 flex w-full items-end justify-between gap-4 ${wide ? "max-sm:flex-wrap" : ""} p-[clamp(22px,3vw,40px)]`}>
+              <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-3">
                   <span className="font-serif text-[15px] text-accent-light italic">{pad(n)}</span>
                   {s.tag && <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium">{s.tag}</span>}
@@ -80,7 +80,7 @@ export default function ServiceCards({ items, compact = false }) {
                   <span className="pill-icon"><Arrow size={14} /></span>
                 </span>
               ) : (
-                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-ink transition-transform duration-500 group-hover:-rotate-45">
+                <span className="mb-1 grid size-12 shrink-0 place-items-center rounded-full bg-white text-ink transition-transform duration-500 group-hover:-rotate-45">
                   <Arrow size={16} />
                 </span>
               )}

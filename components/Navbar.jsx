@@ -50,7 +50,7 @@ export default function Navbar() {
           </div>
 
           <button
-            className={`relative z-[60] grid size-11 place-items-center rounded-xl lg:hidden bg-ink`}
+            className={`relative z-[60] grid size-11 place-items-center rounded-full lg:hidden bg-ink`}
             onClick={() => setOpen(!open)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
